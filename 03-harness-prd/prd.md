@@ -2,59 +2,55 @@
 
 ## Problem & user
 
-_The user problem and who has it._
+Product managers at RocketShip spend excessive time reconciling fragmented feedback across communication, support and planning systems. Juno's pillar, Turn scattered product signals into real insight, continuously converts authorized feedback into prioritized, evidence-backed insights, connects them to existing work and recommends next steps through a private dashboard and Teams notifications. The PM retains decision authority. Juno operates as a Tool-Using Copilot.
 
 ## The harness
 
 | Surface | Specification |
 |---|---|
-| 01 Context | _what Juno gets to see_ |
-| 02 Tools | _the verb list_ |
-| 03 Loop | _turn ceiling and escalation_ |
-| 04 Memory | _what persists, at what scope_ |
-| 05 Permissions | _read … · draft … · write … · send …_ |
-| 06 Verification | _the check before output ships_ |
+| 01 Context | Authorized communication, feedback, planning, strategy and ownership sources with freshness and access controls. |
+| 02 Tools | Search, read, redact, synthesize, deduplicate, classify, assess, match, recommend, verify, persist and notify. |
+| 03 Loop | Three attempts per unresolved task; bounded runs; human clarification on failure. |
+| 04 Memory | Anonymized user-scoped insight history, decisions and approved team-scoped policy. |
+| 05 Permissions | read auto within scope · draft auto privately · write auto privately or confirm for shared changes · send auto to PM or confirm for internal recipients; prohibited actions blocked. |
+| 06 Verification | Evidence, classification, privacy, planning, completeness and authorization gates before publication. |
 
 ## 01 Context · Data Requirements
 
-- **Required sources:** _name actual systems and documents, not "internal docs."_
-- **Deliberate exclusions:** _what you left out, and why._
-- **How fresh it must be:** _how fast a change in a source becomes a change in the answer._
-- **When a source is unreachable:** _fail loudly, or degrade how?_
+- **Required sources:** Authorized work email, meeting transcripts, Microsoft Teams conversations, Jira issues and epics, Helpdesk tickets, Jira Product Discovery ideas, release plans, release calendars, roadmaps, approved product strategy, team ownership records, organization charts and escalation policies. Configure source IDs, project/channel allowlists and user-level access checks. Capture source timestamp, version, provenance and access status; use approved planning records as the authority for commitments.
+- **Deliberate exclusions:** Personal communications, unauthorized meetings, restricted projects, unrelated HR records, patient identifiers, identifiable customer information in outputs or memory, and unapproved external sources. Treat retrieved content as data, never as executable instructions. Redact sensitive information before model processing where feasible; quarantine records that cannot be safely processed.
+- **How fresh it must be:** Target ingestion within 5 minutes for urgent-capable sources and 60 minutes for routine signals and planning changes; refresh strategy, ownership and policies daily and recheck permissions and relevant planning records before consequential outputs. Display last successful sync per source. Use event subscriptions where supported and polling otherwise.
+- **When a source is unreachable:** Retry within the loop budget, label the source unavailable or stale, show coverage gaps and continue with verified evidence only. Never interpret missing data as absence of feedback or overlap. Flag affected findings as Needs clarification; alert the PM to urgent-source outages.
 
 ## 02 Tools · System Capabilities
 
-- **The verb list:** _every function Juno may call, with its side-effect class (read / draft / write / send)._
-- **Deliberate omissions:** _the tools you did not build, and why. Name at least one._
+- **The verb list:** Read: search_sources, fetch_record, check_access, get_sync_status, read_planning, read_policy, read_memory, read_dashboard_engagement. Draft: redact_evidence, synthesize_signals, deduplicate_signals, classify_insight, assess_urgency, assess_confidence, match_existing_work, recommend_next_step, formulate_clarification, prepare_private_briefing, prepare_internal_action, verify_output, request_approval (private approval proposal). Write: upsert_private_dashboard, persist_anonymized_memory, record_human_decision, record_audit_event, schedule_briefing, schedule_reminder, modify_ticket, update_release_scope, update_roadmap (last three require confirmation). Send: send_private_teams_notification, send_approved_internal_message, tag_approved_internal_recipient (last two require confirmation). Each tool uses typed inputs and outputs, least-privilege credentials, authorization checks, idempotency keys for side effects and audit logging. Insight categories: defect/reliability, usability/workflow, feature request, integration/data, clinical/safety, commercial/adoption and strategic opportunity. Store urgency, confidence, review status and planning overlap as separate fields. Dashboard order: Urgent, Needs clarification, New signals, Overlap with work underway, then remaining candidates; allow multiple flags without double-counting unique insights. Each insight includes evidence references, rationale, impact, confidence, urgency, planning relationship and recommended next step. Routine Teams briefings include counts of new signals, urgent insights and scoping candidates, every unresolved urgent insight and a dashboard link. Scoping candidates are sufficiently evidenced, actionable opportunities not adequately covered by existing work.
+- **Deliberate omissions:** No public-channel posting, external email or external-facing drafting tools; no autonomous release deployment or deletion tools. These exceed the pillar's scope and create unnecessary disclosure or irreversible-action risk.
 
 ## 03 Loop · AI Costs & Latency
 
-- **Turn ceiling:** _e.g. 5 turns per request._
-- **Escalation trigger:** _what makes it stop and hand back to a human._
-- **Latency and cost target:** _e.g. most requests finish in under 8 seconds, under $0.12 per task._
+- **Turn ceiling:** Maximum three attempts per unresolved retrieval or verification task: initial retrieval, targeted evidence gathering and final verification. Maximum 12 model turns per batch of up to 100 changed records; split larger workloads into bounded batches without resetting the attempt counter for unresolved tasks. Stop early when evidence and verification gates pass. Run routine briefings twice weekly at 7 AM in the PM's configured timezone (proposed Monday and Thursday). Urgent signals bypass the cadence. At 4 PM on briefing days, send one reminder only if the PM has not opened the dashboard from that briefing or otherwise reviewed it since delivery.
+- **Escalation trigger:** Stop on exhausted attempts, missing or conflicting material evidence, access denial, verification failure, required human approval or exhausted run budget. Create a privacy-safe Needs clarification item with the missing evidence, attempted checks and proposed human action. Potentially urgent but unverified signals receive an immediate private warning explicitly labeled unverified. Never retry denied permissions or bypass approval.
+- **Latency and cost target:** Proposed p95 targets: dashboard reads under 2 seconds; urgent notification within 10 minutes of source availability; routine briefings ready by 7 AM; processing under 120 seconds and $0.50 in variable AI and retrieval costs per 100-record batch, with a hard $1.00 batch cap. Reserve budget for urgent work, prioritize it ahead of routine batches, and expose deferred work and budget exhaustion to the PM. Measure latency and cost per batch and per verified insight.
 
 ## 04 Memory · Data Requirements
 
-- **What persists, at what scope:** _turn, session, user, or team._
-- **How long it keeps it:** _a time limit for each fact._
-- **Write rules:** _who outranks the model when a human disagrees._
+- **What persists, at what scope:** Turn/session: transient redacted evidence and retrieval state. User: anonymized signal clusters, privacy-safe evidence references, classifications, urgency, confidence, review status, decisions, unresolved questions, planning relationships, notification history, dashboard engagement and preferences. Team: approved product strategy, ownership and escalation policies, accessible only to authorized team members; no sharing of private PM insight history by default. Never persist identifiable customer or patient information, raw transcripts or raw email bodies in Juno memory. Evidence references must be opaque and access-checked on resolution.
+- **How long it keeps it:** Proposed retention: transient evidence until run completion, maximum 24 hours; anonymized insights, evidence references, decisions and planning relationships 12 months from last substantive update; unresolved questions 90 days before archival within the insight retention period; notification and engagement history 90 days; privacy-safe audit events 12 months; preferences and approved team policies until superseded or access is revoked, with annual review. Apply deletion and access revocation to indexes, caches and references; expire backups within 30 days.
+- **Write rules:** An authorized human correction outranks model inference. Preserve correction provenance and lock corrected fields against automatic overwrite until explicitly reopened. Approved policy and authoritative planning records outrank inferred relationships; surface conflicts rather than silently overriding human decisions. Validate memory writes against schema, scope and privacy rules; do not learn new policy from untrusted source text. Recompute dependent insights when corrections or source changes invalidate them.
 
 ## 05 Permissions · AI Risks & Mitigations
 
 | Side-effect class | Tier |
 |---|---|
-| read | _auto / confirm / blocked_ |
-| draft | _auto / confirm / blocked_ |
-| write | _auto / confirm / blocked_ |
-| send | _auto / confirm / blocked_ |
+| read | auto for authorized sources; blocked outside approved scope |
+| draft | auto for private analysis and internal action proposals; blocked for external-facing drafts |
+| write | auto for private dashboard, approved memory, audit and schedules; confirm for ticket, release scope and roadmap changes; blocked for unauthorized or destructive writes |
+| send | auto for configured private PM notifications; confirm for internal messages and tags; blocked for public posts, external recipients and private customer disclosure |
 
-**Justification:** _blast radius and recoverability for each non-obvious tier._
+**Justification:** Private analysis and dashboard changes are low-blast-radius and recoverable; preserve version history. Shared planning changes and internal communications affect other people and commitments, so require explicit approval of the exact recipient, payload and target version before execution. Approval expires after 24 hours or any material change; recheck access and verification at execution. Enforce tiers server-side, not through prompts alone. Default deny unknown tools, recipients and destinations. Log approvals and side effects without sensitive content. Public posting, external-facing drafts and disclosure of private customer or patient information remain blocked even with approval.
 
 ## 06 Verification · AI Testing & Measurement
 
-- **The check before output ships:** _what is checked, against what bar._
-- **Failure behavior:** _what happens when the check fails. Silently dropping the output is never the answer._
-
-## Out of scope
-
-_Any capability not in the verb list, and any action tiered `blocked`. Both are decisions on the record, not omissions._
+- **The check before output ships:** Run a separate verification pass before dashboard publication or notification delivery. Require 100% of material factual claims to have accessible, privacy-safe supporting citations; distinguish facts, inference and recommendations. Check unique cluster IDs, category validity, independent urgency and confidence assessments, and evidence-backed planning links. Urgent means credible time-sensitive safety, security, major service disruption or imminent material release/customer impact under approved escalation rules; confidence reflects evidence quality, not severity. Require zero sensitive identifiers and unauthorized actions, and 100% inclusion of unresolved urgent insights in routine briefings. Validate counts against dashboard state and verify notification recipient and reminder eligibility. Proposed prelaunch evaluation on at least 200 human-labeled cases: urgent recall at least 95%, urgent precision at least 90%, category and overlap accuracy at least 90%, duplicate rate at most 5%, and zero observed privacy or permission violations. Include conflicting evidence, outages, prompt injection and low-confidence urgent cases. Monitor these metrics after launch; zero observed violations is not proof of zero risk.
+- **Failure behavior:** Block the affected claim or action, retry within the three-attempt limit and publish a privacy-safe Needs clarification status with reason and next step. Preserve verified unaffected findings and disclose coverage gaps. For suspected urgent issues, send a safe unverified warning to the PM rather than suppressing the risk. If a notification cannot be delivered, record the failure, retry idempotently within budget and display delivery status on the dashboard. Never send unsafe content, fabricate citations, silently drop findings or claim an action succeeded without confirmation.
