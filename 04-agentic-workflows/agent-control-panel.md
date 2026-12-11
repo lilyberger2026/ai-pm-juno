@@ -1,55 +1,55 @@
 # Agent Control Panel · Juno
 
-> Module 4 · Decide When an Agent Acts on Its Own. Made with the Module 4 Lab Guide. Paste the guide's markdown over this file.
+> Module 4 · Decide When an Agent Acts on Its Own. Made with the Module 4 Lab Guide.
 
 ## Agent Plan
 
-**Autonomy level:** _(missing)_
+**Autonomy level:** 2 Semi-Autonomous (human-in-the-loop)
 
-**Why this level:** _(missing)_
+**Why this level:** Juno independently monitors authorized product information sources, identifies and synthesizes meaningful signals, evaluates their urgency, strategic relevance and evidence confidence, and connects them to existing product plans. It proactively surfaces actionable insights, identifies gaps in understanding, recommends next steps and brings the right information to the product manager at the right time, while preserving human control over decisions and downstream actions.
 
-**Loop shape:** _(missing)_
+**Loop shape:** Planner-Executor
 
-**Failure modes to watch:** _(missing)_
+**Failure modes to watch:** Reasoning Drift, Silent Failures, Wrong Action
 
 ## Control Panel
 
-**Stop condition:** _(missing)_
+**Stop condition:** Set a retry limit of 3 times.  After 3 tries, send me an error message, but process it through the executor.  A task is done when the system has enough information to send me a meaningful insight.
 
-**Tool output shape:** _(missing)_
+**Tool output shape:** Every tool returns a status, a result an error message.
 
-**Confidence threshold:** _(missing)_
+**Confidence threshold:** Check in with me with a confidence that is under 70%.  Overtime, I'll gain confidence in the system.
 
-**North Star:** _(missing)_
+**North Star:** Goal is to review data to deliver an insight, compare it against previous insights, categorize, and then send me notifications which describe the insight, the confidence level, whether it overlaps with existing insights, and suggested nexts steps.
 
 ## Test Cases
 
-### Failure mode 1
+### Reasoning Drift
 
-**Situation:** _(missing)_
+**Situation:** Midway through summarizing insights and comparing to existing content, Juno starts to summarize something in the roadmap instead of legitimate insight.
 
-**What should happen:** _(missing)_
+**What should happen:** Stop after 5 turns, and return to the user.  Deliver the notification at the time of the 5th turn.
 
-**Result:** _(not recorded)_
+**Result:** It did not go as it should.
 
-**PRD section to tighten:** _(none)_
+**PRD section to tighten:** Relevance verification. 03 Loop: Five-turn investigation ceiling and mandatory notification. 06 Verification: Drift detection.
 
-### Failure mode 2
+### Silent Failures
 
-**Situation:** _(missing)_
+**Situation:** Failures in email retrieval, executor fails at it's task, roadmap information is outdated, urgent teams notification never sends
 
-**What should happen:** _(missing)_
+**What should happen:** detect recovery, attempt 5 times, and if still a failure, preserve the task, and notify PM.
 
-**Result:** _(not recorded)_
+**Result:** It did not go as it should.
 
-**PRD section to tighten:** _(none)_
+**PRD section to tighten:** Executor completion and timeout. 03 Loop: Technical recovery limits and task preservation. 05 Permissions: Approved fallback channel. 06 Verification: Independent watchdog and delivery confirmation.
 
-### Failure mode 3
+### Wrong Action
 
-**Situation:** _(missing)_
+**Situation:** Suggest the wrong next action, sends a teams message to the wrong end user, misclassifies an urgent response
 
-**What should happen:** _(missing)_
+**What should happen:** System detects incorrect action, sends a message to an end user.
 
-**Result:** _(not recorded)_
+**Result:** It did not go as it should.
 
-**PRD section to tighten:** _(none)_
+**PRD section to tighten:** Permissions: Pre-action and post-action controls. 06 Verification: Recommendation appropriateness, independent safety screening, incident containment and recovery.
